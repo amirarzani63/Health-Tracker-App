@@ -12,7 +12,10 @@ def test_install_once(client):
     plan = db_session.scalar(select(WorkoutPlan).where(WorkoutPlan.active))
     assert plan.weeks == 13 and [d["weekday"] for d in plan.days][0] == "Mon"
     g = db_session.scalar(select(Goals))
-    assert plan.days[0]["est_kcal"] >= 500
+    # a muscle-group split: two groups a day, each exercise 3 sets
+    assert [d["title"] for d in plan.days if d["type"] == "strength"] == ["Chest & triceps", "Back & biceps", "Legs & glutes", "Shoulders & arms"]
+    from app.services.cardio import workout_kcal
+    assert workout_kcal(plan.days[0], 105.5) > 250
     assert (g.calorie_target, g.protein_target_g, g.target_weight_kg) == (2100, 180, 95)
     assert db_session.scalar(select(Profile)).birth_year == 1984
 

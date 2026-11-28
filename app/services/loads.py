@@ -45,7 +45,9 @@ RATIOS = {
     "Concentration curl": (0.1, "db1", "upper"), "Concentration curl (dumbbell, seated on the bench)": (0.1, "db1", "upper"), "Overhead barbell press": (0.45, "bar", "upper"),
     "Seated dumbbell shoulder press": (0.18, "db", "upper"), "Dumbbell shoulder press": (0.17, "db", "upper"),
     "Seated dumbbell shoulder press (bench upright)": (0.18, "db", "upper"), "Arnold press": (0.15, "db", "upper"),
-    "Dumbbell lateral raise": (0.07, "db", "upper"), "Dumbbell fly": (0.12, "db", "upper"),
+    "Dumbbell lateral raise": (0.07, "db", "upper"), "Dumbbell fly (flat bench)": (0.12, "db", "upper"),
+    "Overhead dumbbell triceps extension (seated on the bench)": (0.2, "db1", "upper"),
+    "Dumbbell triceps kickback (hand on bench)": (0.05, "db1", "upper"), "Dumbbell biceps curl": (0.12, "db", "upper"), "Dumbbell fly": (0.12, "db", "upper"),
     "Cable fly": (0.12, "stack", "upper"),
     # pulls
     "Barbell row": (0.6, "bar", "upper"), "Chest-supported row": (0.25, "db", "upper"),

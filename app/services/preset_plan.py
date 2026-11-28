@@ -34,64 +34,67 @@ def gx(name, photo, sets, reps, rest=75, pattern=""):
 # high and low pulleys with a rope), a Hoist pull-up / dip / knee-raise tower, an ab-crunch bench,
 # back-extension bench, stability ball, 2 treadmills, upright + recumbent bike, elliptical.
 # No barbell or EZ bar ("halter" = barbell, user Nov 27). Every gym day uses the multi-gym.
-PRESET_VERSION = 2  # bump when DAYS change, so saved copies of this plan are refreshed
+PRESET_VERSION = 3  # bump when DAYS change, so saved copies of this plan are refreshed
 # Gym rule: cardio machines max 30 minutes at a time.
+FINISH_20 = ex("Treadmill walk or bike (no stopping)", 1, "20 minutes", 0, "cardio")
+
+# Muscle-group split (Nov 28): two muscle groups per day, the same every week, so each one gets its own
+# 6 x 3 sets and you can see the weights go up. Arms get 4 exercises a week, shoulders 3 plus all the pressing.
 DAYS = [
-    {"weekday": "Mon", "type": "strength", "title": "Upper body A", "minutes": 65, "est_kcal": 520, "exercises": [
+    {"weekday": "Mon", "type": "strength", "title": "Chest & triceps", "exercises": [
         gx("Dumbbell bench press (flat bench)", "Dumbbell Bench Press", 3, "10-12", 75, "h_push"),
-        gx("Seated cable row (cable station)", "Seated Cable Rows", 3, "10-12", 75, "h_pull"),
-        gx("Seated dumbbell shoulder press (bench upright)", "Dumbbell Shoulder Press", 3, "10-12", 75, "v_push"),
-        gx("Lat pulldown (cable station)", "Wide-Grip Lat Pulldown", 3, "10-12", 75, "v_pull"),
-        gx("Dumbbell hammer curl", "Hammer Curls", 3, "12", 60, "biceps"),
+        gx("Incline dumbbell press (bench on incline)", "Incline Dumbbell Press", 3, "10-12", 75, "h_push"),
+        ex("Chest press (multi-gym, seated press arms)", 3, "12", 60, "h_push"),
+        gx("Dumbbell fly (flat bench)", "Dumbbell Flyes", 3, "12", 60, "h_push"),
         gx("Rope triceps pushdown (cable)", "Triceps Pushdown - Rope Attachment", 3, "12-15", 60, "triceps"),
-        CARDIO_FINISH,
+        gx("Overhead dumbbell triceps extension (seated on the bench)", "Seated Triceps Press", 3, "12", 60, "triceps"),
+        FINISH_20,
     ]},
-    {"weekday": "Tue", "type": "strength", "title": "Lower body A", "minutes": 65, "est_kcal": 540, "exercises": [
+    {"weekday": "Tue", "type": "strength", "title": "Back & biceps", "exercises": [
+        gx("Lat pulldown (cable station)", "Wide-Grip Lat Pulldown", 3, "10-12", 75, "v_pull"),
+        gx("Seated cable row (cable station)", "Seated Cable Rows", 3, "10-12", 75, "h_pull"),
+        gx("One-arm dumbbell row (hand on bench)", "One-Arm Dumbbell Row", 3, "10-12", 75, "h_pull"),
+        gx("Back extension (back-extension bench)", "Hyperextensions (Back Extensions)", 3, "12", 60, "hinge"),
+        gx("Dumbbell biceps curl", "Dumbbell Bicep Curl", 3, "12", 60, "biceps"),
+        gx("Dumbbell hammer curl", "Hammer Curls", 3, "12", 60, "biceps"),
+        FINISH_20,
+    ]},
+    {"weekday": "Wed", "type": "cardio", "title": "Cardio machines", "zone": "Zone 2", "minutes": 60, "exercises": []},
+    {"weekday": "Thu", "type": "strength", "title": "Legs & glutes", "exercises": [
         gx("Goblet squat (one dumbbell)", "Goblet Squat", 3, "10-12", 75, "squat"),
         ex("Dumbbell Romanian deadlift", 3, "10-12", 75, "hinge"),
+        gx("Split squat (dumbbells, hold the rack for balance if needed)", "Split Squat with Dumbbells", 3, "8-10 each leg", 75, "lunge"),
         gx("Leg extension (cable station)", "Leg Extensions", 3, "12-15", 60, "squat"),
         gx("Leg curl (cable station)", "Seated Leg Curl", 3, "12-15", 60, "hinge"),
-        gx("Back extension (back-extension bench)", "Hyperextensions (Back Extensions)", 3, "10-12", 60, "hinge"),
-        gx("Plank", "Plank", 3, "hold 20-30 seconds", 45, "core"),
-        CARDIO_FINISH,
+        gx("Knee raise (on the dip / knee-raise tower)", "Knee/Hip Raise On Parallel Bars", 3, "8-12", 60, "core"),
+        FINISH_20,
     ]},
-    {"weekday": "Wed", "type": "cardio", "title": "Cardio machines", "zone": "Zone 2", "minutes": 60,
-     "est_kcal": 500, "exercises": []},
-    {"weekday": "Thu", "type": "strength", "title": "Upper body B", "minutes": 65, "est_kcal": 510, "exercises": [
-        ex("Chest press (multi-gym, seated press arms)", 3, "10-12", 75, "h_push"),
-        gx("One-arm dumbbell row (hand on bench)", "One-Arm Dumbbell Row", 3, "10-12", 75, "h_pull"),
-        gx("Dumbbell lateral raise", "Side Lateral Raise", 3, "12", 60, "v_push"),
+    {"weekday": "Fri", "type": "strength", "title": "Shoulders & arms", "exercises": [
+        gx("Seated dumbbell shoulder press (bench upright)", "Dumbbell Shoulder Press", 3, "10-12", 75, "v_push"),
+        gx("Dumbbell lateral raise", "Side Lateral Raise", 3, "12-15", 60, "v_push"),
         gx("Face pull (cable with rope)", "Face Pull", 3, "12-15", 60, "h_pull"),
         gx("Concentration curl (dumbbell, seated on the bench)", "Concentration Curls", 3, "12", 60, "biceps"),
-        gx("Knee raise (on the dip / knee-raise tower)", "Knee/Hip Raise On Parallel Bars", 3, "8-12", 60, "core"),
-        CARDIO_FINISH,
-    ]},
-    {"weekday": "Fri", "type": "strength", "title": "Lower body B", "minutes": 65, "est_kcal": 540, "exercises": [
-        gx("Split squat (dumbbells, hold the rack for balance if needed)", "Split Squat with Dumbbells", 3, "8-10 each leg", 75, "lunge"),
-        gx("Sumo dumbbell squat", "Plie Dumbbell Squat", 3, "10-12", 75, "squat"),
-        ex("Hip thrust (shoulders on bench, dumbbell on hips)", 3, "12", 60, "hinge"),
-        gx("Leg curl (cable station)", "Seated Leg Curl", 3, "12-15", 60, "hinge"),
+        gx("Dumbbell triceps kickback (hand on bench)", "Tricep Dumbbell Kickback", 3, "12", 60, "triceps"),
         gx("Cable crunch (kneeling, rope on the cable station)", "Cable Crunch", 3, "12-15", 60, "core"),
-        ex("Treadmill: 1 minute fast, then 2 minutes slow", 1, "24 minutes", 0, "cardio"),
+        FINISH_20,
     ]},
-    {"weekday": "Sat", "type": "cardio", "title": "Cardio machines (longer)", "zone": "Zone 2", "minutes": 70,
-     "est_kcal": 580, "exercises": []},
+    {"weekday": "Sat", "type": "cardio", "title": "Cardio machines (longer)", "zone": "Zone 2", "minutes": 70, "exercises": []},
     {"weekday": "Sun", "type": "rest", "title": "Rest day", "exercises": []},
 ]
 
 PROGRESSION = [
     {"week": w, "note": n} for w, n in [
-        (1, "Use light weights and learn each move. Stop each round when you could still do 3 more. Weigh yourself 3 mornings this week. Goal: about 104.5 kg."),
-        (2, "Same weights as last week. Try to reach the higher number of times in each round. Goal: about 104 kg."),
-        (3, "If every round felt easy, use slightly heavier dumbbells or a stronger band. Goal: about 103 kg."),
+        (1, "Use light weights and learn each move. Stop each set when you could still do 3 more. Weigh yourself 3 mornings this week. Goal: about 104.5 kg."),
+        (2, "Same weights as last week. Try to reach the higher number of times in each set. Goal: about 104 kg."),
+        (3, "If every set felt easy, use slightly heavier dumbbells or a stronger band. Goal: about 103 kg."),
         (4, "Keep going a little heavier or a few more times. Goal: about 102 kg."),
-        (5, "Easy week: do only 2 rounds of each exercise, same weights. Keep walking."),
-        (6, "Back to normal rounds. Try to beat what you did in week 4. Goal: about 101 kg."),
+        (5, "Easy week: do only 2 sets of each exercise, same weights. Keep walking."),
+        (6, "Back to normal sets. Try to beat what you did in week 4. Goal: about 101 kg."),
         (7, "A little heavier again. Make the walk or bike ride after your exercises 30 minutes. Goal: about 100 kg."),
         (8, "Goal: about 98.5 kg. If you lost less than half a kilo a week for 2 weeks, eat a little less (150 calories, e.g. one slice of bread) or walk 2,000 more steps a day."),
-        (9, "If you feel strong, add a 4th round to squats, rows and presses. Goal: about 98 kg."),
-        (10, "Easy week: 2 rounds of each exercise. Goal: about 97.5 kg."),
-        (11, "Back to normal rounds with your heaviest weights so far. Goal: about 96.5 kg."),
+        (9, "If you feel strong, add a 4th set to squats, rows and presses. Goal: about 98 kg."),
+        (10, "Easy week: 2 sets of each exercise. Goal: about 97.5 kg."),
+        (11, "Back to normal sets with your heaviest weights so far. Goal: about 96.5 kg."),
         (12, "Keep eating 180 g of protein a day and sleep 7 to 8 hours. Goal: about 95.5 kg."),
         (13, "Goal week: 95 kg! After this, eat 200 to 300 calories more per day to stay at your new weight."),
     ]
