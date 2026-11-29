@@ -627,3 +627,32 @@ def test_building_gym_hours_only_for_its_plan(client):
     client.post("/api/plans/generate", json={"goal": "general", "days_per_week": 3})
     assert client.get("/api/plans/active").json().get("gym") is None
     assert client.put("/api/reminders", json=late).status_code == 200
+
+
+def test_owner_keeps_building_gym_plan_after_saving_about(client):
+    """Saving About used to swap the 13-week building-gym plan for a generated one; now it's kept, and a plan that
+    was already swapped comes back once (with every exercise from the latest version)."""
+    from sqlalchemy.orm import Session
+    from app.db import engine
+    from app.services import preset_plan
+    client.get("/api/profile")
+    with Session(engine) as db:
+        preset_plan.install(db)
+    # what happened before the fix: a generated plan replaced it
+    client.post("/api/plans/generate", json={"goal": "general", "days_per_week": 4})
+    with Session(engine) as db:
+        from app.models import StoredSecret
+        db.query(StoredSecret).filter(StoredSecret.key == "preset:fatloss-95-active-v5").delete()
+        db.commit()
+    fri = lambda: next(d for d in client.get("/api/plans/active").json()["days"] if d["weekday"] == "Fri")
+    want = [e["exercise"] for e in next(d for d in preset_plan.DAYS if d["weekday"] == "Fri")["exercises"]]
+    assert [e["exercise"] for e in fri()["exercises"]] == want and "building gym" in client.get("/api/plans/active").json()["name"]
+    # saving About keeps it
+    r = client.put("/api/users/me", json={**SARA, "name": "Amir", "sex": "male", "favorite_color": "navy"})
+    assert r.status_code == 200, r.text
+    assert [e["exercise"] for e in fri()["exercises"]] == want
+    # the dashboard shows the same exercises
+    from datetime import date, timedelta
+    nxt = date.today() + timedelta(days=(4 - date.today().weekday()) % 7)
+    sess = client.get(f"/api/dashboard?day={nxt}").json()["today_session"]
+    assert [e["exercise"] for e in sess["exercises"]] == want

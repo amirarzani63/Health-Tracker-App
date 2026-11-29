@@ -167,7 +167,11 @@ def apply_details(udb, d: Details) -> list[str]:
 
     out = budget_maths(udb)
 
-    if d.rebuild_plan and d.training_days > 0:
+    from app.services import preset_plan
+    if d.rebuild_plan and preset_plan.is_owner(udb):  # the hand-made building-gym plan is kept, never replaced
+        preset_plan.make_active(udb)
+        out.append("Workout plan: your building-gym plan (kept as it is)")
+    elif d.rebuild_plan and d.training_days > 0:
         plan_goal = {"build": "hypertrophy", "strength": "strength"}.get(d.muscle_goal) \
             or ("fat_loss" if d.weight_goal == "lose" else "general")
         plan = generate_plan(goal=plan_goal, days_per_week=min(6, max(2, d.training_days)), weeks=6 if plan_goal in ("strength", "hypertrophy") else 4,

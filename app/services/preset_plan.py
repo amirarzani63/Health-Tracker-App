@@ -147,6 +147,40 @@ PROGRESSION = [
 ]
 
 
+def is_owner(db: Session) -> bool:
+    """The person this 13-week building-gym plan was made for (their data holds its install marker)."""
+    return db.scalar(select(StoredSecret.key).where(StoredSecret.key.like("preset:fatloss-95-%")).limit(1)) is not None
+
+
+def make_active(db: Session) -> WorkoutPlan:
+    """Make the building-gym plan the active one with its current days (keeps its start date and week count)."""
+    from sqlalchemy.orm.attributes import flag_modified
+    plans = db.scalars(select(WorkoutPlan).where(WorkoutPlan.name.in_([PLAN_NAME, PLAN_NAME_GYM]))
+                       .order_by(WorkoutPlan.created_at)).all()
+    plan = plans[0] if plans else WorkoutPlan(name=PLAN_NAME_GYM, goal="fat_loss", weeks=13)
+    db.execute(update(WorkoutPlan).values(active=False))
+    days = [dict(d) for d in DAYS]
+    days[0]["preset_version"] = PRESET_VERSION
+    plan.name, plan.goal, plan.weeks, plan.days, plan.progression, plan.active = PLAN_NAME_GYM, "fat_loss", 13, days, PROGRESSION, True
+    flag_modified(plan, "days")
+    db.add(plan)
+    prof = db.scalar(select(Profile))
+    if prof:
+        from app.routers.plans import BUILDING_GYM
+        prof.equipment, prof.equipment_list = "gym", list(BUILDING_GYM)
+    db.commit()
+    return plan
+
+
+def ensure_active(db: Session) -> None:
+    """One-time (Nov 29): the owner's plan had been replaced by a generated one when About was saved; bring it back."""
+    key = "preset:fatloss-95-active-v5"
+    if is_owner(db) and not db.get(StoredSecret, key):
+        make_active(db)
+        db.add(StoredSecret(key=key, value=date.today().isoformat()))
+        db.commit()
+
+
 def install(db: Session, today: date | None = None) -> bool:
     if db.get(StoredSecret, MARKER):
         return False

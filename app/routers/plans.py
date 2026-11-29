@@ -57,6 +57,7 @@ LEGACY = {"Knee raise (on the dip / knee-raise tower)": ("core", {"pullup"}), "T
 def _refresh_preset(db: Session) -> None:
     """A saved copy of the building-gym plan gets the current version of its days (e.g. new multi-gym exercises)."""
     from app.services import preset_plan
+    preset_plan.ensure_active(db)
     plan = db.scalar(select(WorkoutPlan).where(WorkoutPlan.active))
     if not plan or "building gym" not in (plan.name or "").lower():
         return
@@ -169,11 +170,13 @@ def _your_sets(days: list, db: Session) -> list:
 
 @router.get("", response_model=list[PlanOut])
 def list_plans(db: Session = Depends(get_db)):
+    _refresh_preset(db)  # the owner's building-gym plan first, so the right plan is read below
     return [_with_loads(p, db) for p in db.scalars(select(WorkoutPlan).order_by(WorkoutPlan.created_at.desc())).all()]
 
 
 @router.get("/active", response_model=PlanOut | None)
 def active_plan(db: Session = Depends(get_db)):
+    _refresh_preset(db)  # the owner's building-gym plan first, so the right plan is read below
     return _with_loads(db.scalar(select(WorkoutPlan).where(WorkoutPlan.active).order_by(WorkoutPlan.created_at.desc())), db)
 
 
