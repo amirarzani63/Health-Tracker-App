@@ -34,67 +34,69 @@ def gx(name, photo, sets, reps, rest=75, pattern=""):
 # high and low pulleys with a rope), a Hoist pull-up / dip / knee-raise tower, an ab-crunch bench,
 # back-extension bench, stability ball, 2 treadmills, upright + recumbent bike, elliptical.
 # No barbell or EZ bar ("halter" = barbell, user Nov 27). Every gym day uses the multi-gym.
-PRESET_VERSION = 4  # bump when DAYS change, so saved copies of this plan are refreshed
+PRESET_VERSION = 5  # bump when DAYS change, so saved copies of this plan are refreshed
 # Gym rule: cardio machines max 30 minutes at a time.
 FINISH_15 = ex("Treadmill walk or bike (no stopping)", 1, "15 minutes", 0, "cardio")
 
-# Muscle-group split (Nov 29): each day has only the muscles in its name, every part of each muscle gets its
-# own exercise, then 2 ab exercises (rotating: upper + lower abs, sides + deep core) and cardio of your choice.
+# The user's own exercise list (Nov 29), mostly dumbbells and bodyweight, plus the gym's simple machines where they
+# cover a part the list doesn't. Each day has only the muscles in its name, every part of each muscle, then
+# 2 ab exercises and cardio of the user's choice. No resistance bands in this gym (band moves -> the multi-gym cable).
+# gx(...) = an exact library photo; ex(...) = no exact photo in the library (the app says so instead of guessing).
 DAYS = [
     {"weekday": "Mon", "type": "strength", "title": "Chest & triceps", "exercises": [
-        # chest: upper, middle, lower, squeeze
-        gx("Incline dumbbell press (bench on incline)", "Incline Dumbbell Press", 3, "10-12", 75, "chest_upper"),
-        gx("Dumbbell bench press (flat bench)", "Dumbbell Bench Press", 3, "10-12", 75, "chest_mid"),
-        gx("Cable crossover (high to low, multi-gym)", "Cable Crossover", 3, "12-15", 60, "chest_lower"),
-        gx("Dumbbell fly (flat bench)", "Dumbbell Flyes", 3, "12", 60, "chest_fly"),
-        # triceps: long head, lateral head, medial head
-        gx("Overhead dumbbell triceps extension (seated on the bench)", "Seated Triceps Press", 3, "12", 60, "tri_long"),
-        gx("Rope triceps pushdown (cable)", "Triceps Pushdown - Rope Attachment", 3, "12-15", 60, "tri_lateral"),
-        gx("Dumbbell triceps kickback (hand on bench)", "Tricep Dumbbell Kickback", 3, "12", 60, "tri_medial"),
-        # abs
+        gx("Dumbbell floor press (or on the flat bench)", "Dumbbell Floor Press", 3, "10-12", 75, "chest_mid"),
+        gx("Decline push-up (feet on the bench)", "Decline Push-Up", 3, "8-12", 60, "chest_upper"),
+        gx("Incline push-up (hands on the bench)", "Incline Push-Up", 3, "10-15", 60, "chest_lower"),
+        ex("Dumbbell squeeze press (dumbbells pressed together)", 3, "10-12", 60, "chest_inner"),
+        ex("Dumbbell floor fly", 3, "12", 60, "chest_fly"),
+        ex("Chest press (multi-gym, seated press arms)", 3, "10-12", 75, "chest_machine"),
+        gx("Dumbbell overhead triceps extension (both hands, one dumbbell)", "Standing Dumbbell Triceps Extension", 3, "10-12", 60, "tri_long"),
+        gx("Lying dumbbell triceps extension (on the bench)", "Lying Dumbbell Tricep Extension", 3, "10-12", 60, "tri_long2"),
+        gx("Dumbbell triceps kickback (hand on bench)", "Tricep Dumbbell Kickback", 3, "12", 60, "tri_lateral"),
+        gx("Chair dip (on the bench)", "Bench Dips", 3, "8-12", 60, "tri_all"),
         gx("Cable crunch (kneeling, rope on the cable station)", "Cable Crunch", 3, "12-15", 45, "abs_upper"),
         gx("Knee raise (on the dip / knee-raise tower)", "Knee/Hip Raise On Parallel Bars", 3, "10-12", 45, "abs_lower"),
         FINISH_15,
     ]},
     {"weekday": "Tue", "type": "strength", "title": "Back & biceps", "exercises": [
-        # back: width, thickness, one arm at a time, lower back
         gx("Lat pulldown (cable station)", "Wide-Grip Lat Pulldown", 3, "10-12", 75, "lats"),
-        gx("Seated cable row (cable station)", "Seated Cable Rows", 3, "10-12", 75, "midback"),
         gx("One-arm dumbbell row (hand on bench)", "One-Arm Dumbbell Row", 3, "10-12", 75, "lats_row"),
-        gx("Back extension (back-extension bench)", "Hyperextensions (Back Extensions)", 3, "12", 60, "lowerback"),
-        # biceps: long head, short head, brachialis
-        gx("Incline dumbbell curl (bench on incline)", "Incline Dumbbell Curl", 3, "10-12", 60, "bi_long"),
+        gx("Chest-supported dumbbell row (chest on the incline bench)", "Dumbbell Incline Row", 3, "10-12", 75, "midback"),
+        gx("Dumbbell pullover (across the bench)", "Straight-Arm Dumbbell Pullover", 3, "12", 60, "lats_stretch"),
+        ex("Prone reverse snow angel (lying face down)", 3, "10-12", 45, "upper_back"),
+        ex("Dumbbell deadlift", 3, "10", 75, "lowerback"),
+        gx("Standing dumbbell curl", "Dumbbell Bicep Curl", 3, "10-12", 60, "bi_long"),
         gx("Concentration curl (dumbbell, seated on the bench)", "Concentration Curls", 3, "12", 60, "bi_short"),
         gx("Dumbbell hammer curl", "Hammer Curls", 3, "12", 60, "brachialis"),
-        # abs
+        gx("Zottman curl", "Zottman Curl", 3, "10", 60, "forearm"),
         gx("Side plank", "Side Bridge", 3, "hold 20-30 seconds each side", 45, "abs_side"),
         gx("Plank", "Plank", 3, "hold 30-45 seconds", 45, "abs_deep"),
         FINISH_15,
     ]},
     {"weekday": "Wed", "type": "cardio", "title": "Cardio machines", "zone": "Zone 2", "minutes": 60, "exercises": []},
     {"weekday": "Thu", "type": "strength", "title": "Legs & glutes", "exercises": [
-        # squat, hip hinge, one leg, quads, hamstrings, glutes, calves
         gx("Goblet squat (one dumbbell)", "Goblet Squat", 3, "10-12", 75, "legs_squat"),
         ex("Dumbbell Romanian deadlift", 3, "10-12", 75, "legs_hinge"),
-        gx("Split squat (dumbbells, hold the rack for balance if needed)", "Split Squat with Dumbbells", 3, "8-10 each leg", 75, "legs_single"),
+        ex("Bulgarian split squat (back foot on the bench)", 3, "8-10 each leg", 75, "legs_single"),
+        gx("Dumbbell step-up (onto the bench)", "Dumbbell Step Ups", 3, "10 each leg", 60, "legs_step"),
+        gx("Dumbbell sumo squat", "Plie Dumbbell Squat", 3, "12", 60, "inner_thigh"),
+        gx("Glute bridge (single-leg once it's easy)", "Butt Lift (Bridge)", 3, "12-15", 45, "glutes"),
+        gx("Standing calf raise (holding dumbbells)", "Standing Dumbbell Calf Raise", 3, "15", 45, "calves"),
         gx("Leg extension (cable station)", "Leg Extensions", 3, "12-15", 60, "quads"),
         gx("Leg curl (cable station)", "Seated Leg Curl", 3, "12-15", 60, "hamstrings"),
-        ex("Hip thrust (shoulders on bench, dumbbell on hips)", 3, "12", 60, "glutes"),
-        gx("Dumbbell calf raise", "Standing Dumbbell Calf Raise", 3, "15", 45, "calves"),
-        # abs
         gx("Cable crunch (kneeling, rope on the cable station)", "Cable Crunch", 3, "12-15", 45, "abs_upper"),
         gx("Knee raise (on the dip / knee-raise tower)", "Knee/Hip Raise On Parallel Bars", 3, "10-12", 45, "abs_lower"),
         FINISH_15,
     ]},
     {"weekday": "Fri", "type": "strength", "title": "Shoulders", "exercises": [
-        # all-round press, front, side, rear (two angles), traps
-        gx("Seated dumbbell shoulder press (bench upright)", "Dumbbell Shoulder Press", 3, "10-12", 75, "delt_press"),
+        gx("Seated dumbbell press (bench upright)", "Seated Dumbbell Press", 3, "10-12", 75, "delt_press"),
+        gx("Arnold press (seated)", "Arnold Dumbbell Press", 3, "10", 75, "delt_press2"),
         gx("Dumbbell front raise", "Front Dumbbell Raise", 3, "12", 60, "delt_front"),
         gx("Dumbbell lateral raise", "Side Lateral Raise", 3, "12-15", 60, "delt_side"),
-        gx("Dumbbell rear-delt fly (seated, lean forward)", "Seated Bent-Over Rear Delt Raise", 3, "12-15", 60, "delt_rear"),
+        ex("Leaning lateral raise (hold the rack, one arm)", 3, "12 each arm", 60, "delt_side2"),
+        gx("Bent-over reverse fly (forehead on the incline bench)", "Bent Over Dumbbell Rear Delt Raise With Head On Bench", 3, "12-15", 60, "delt_rear"),
         gx("Face pull (cable with rope)", "Face Pull", 3, "12-15", 60, "delt_rear2"),
-        gx("Dumbbell shrug", "Dumbbell Shrug", 3, "12-15", 60, "traps"),
-        # abs
+        ex("Dumbbell Y-raise (chest on the incline bench)", 3, "10-12", 45, "traps"),
         gx("Side plank", "Side Bridge", 3, "hold 20-30 seconds each side", 45, "abs_side"),
         gx("Dead bug", "Dead Bug", 3, "8 each side (left + right = 1)", 45, "abs_deep"),
         FINISH_15,
@@ -102,6 +104,29 @@ DAYS = [
     {"weekday": "Sat", "type": "cardio", "title": "Cardio machines (longer)", "zone": "Zone 2", "minutes": 70, "exercises": []},
     {"weekday": "Sun", "type": "rest", "title": "Rest day", "exercises": []},
 ]
+
+# Photos: exact library photo for gx(...) moves; ex(...) moves have none, so they're marked "no exact picture"
+# (the "~" name is only a nearby library entry for the muscle map; its photo is never shown).
+NO_EXACT_PHOTO = {
+    "Dumbbell squeeze press (dumbbells pressed together)": "Dumbbell Bench Press", "Dumbbell floor fly": "Dumbbell Flyes",
+    "Prone reverse snow angel (lying face down)": "Lying Rear Delt Raise", "Dumbbell deadlift": "Stiff-Legged Dumbbell Deadlift",
+    "Bulgarian split squat (back foot on the bench)": "Split Squat with Dumbbells",
+    "Leaning lateral raise (hold the rack, one arm)": "One-Arm Side Laterals", "Dumbbell Y-raise (chest on the incline bench)": "Lying Rear Delt Raise",
+}
+
+
+def _register_photos():
+    from app.services.workout_planner import PHOTO
+    for d in DAYS:
+        for x in d["exercises"]:
+            if x.get("photo"):
+                PHOTO.setdefault(x["exercise"], x["photo"])
+    for n, near in NO_EXACT_PHOTO.items():
+        PHOTO[n] = "~" + near
+
+
+_register_photos()
+
 
 PROGRESSION = [
     {"week": w, "note": n} for w, n in [

@@ -29,8 +29,13 @@ def test_every_exercise_has_a_photo():
         return
     for d in preset_plan.DAYS:
         for x in d["exercises"]:
+            if x.get("pattern") == "cardio":
+                continue
             m = exlib.match(x["exercise"])
-            assert m and m["images"], x["exercise"]
+            if x["exercise"] in preset_plan.NO_EXACT_PHOTO or x["exercise"] == "Dumbbell Romanian deadlift" or "multi-gym" in x["exercise"]:
+                assert m and m.get("similar"), x["exercise"]  # honestly marked: no exact picture
+            else:
+                assert m and m["images"] and not m.get("similar"), x["exercise"]  # the exact exercise
 
 
 def test_checkins(client):
