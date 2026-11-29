@@ -13,7 +13,11 @@ def test_install_once(client):
     assert plan.weeks == 13 and [d["weekday"] for d in plan.days][0] == "Mon"
     g = db_session.scalar(select(Goals))
     # a muscle-group split: two groups a day, each exercise 3 sets
-    assert [d["title"] for d in plan.days if d["type"] == "strength"] == ["Chest & triceps", "Back & biceps", "Legs & glutes", "Shoulders & arms"]
+    assert [d["title"] for d in plan.days if d["type"] == "strength"] == ["Chest & triceps", "Back & biceps", "Legs & glutes", "Shoulders"]
+    for d in plan.days:
+        if d["type"] == "strength":
+            pats = [e["pattern"] for e in d["exercises"]]
+            assert sum(p.startswith("abs_") for p in pats) == 2 and pats[-1] == "cardio"
     from app.services.cardio import workout_kcal
     assert workout_kcal(plan.days[0], 105.5) > 250
     assert (g.calorie_target, g.protein_target_g, g.target_weight_kg) == (2100, 180, 95)

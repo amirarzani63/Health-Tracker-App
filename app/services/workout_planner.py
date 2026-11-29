@@ -123,22 +123,66 @@ def ranked(pattern: str, have: set[str], experience: str, age: int, main: bool) 
 
 # Muscle-group ("body-part") split: each day trains one or two muscle groups. Slots are movement
 # patterns from CATALOG or "f:<area>" picks from FOCUS_CATALOG; a day never repeats an exercise.
+# Muscle-part slots for the muscle-group split: every part of a muscle gets its own exercise, and a day only
+# holds the muscles in its name. Each slot lists (exercise, equipment needed), best first; bodyweight last.
+MUSCLE_SLOTS = {
+    # chest: upper (incline), middle (flat press), lower (high-to-low), and a stretch / squeeze (fly)
+    "chest_upper": [("Incline dumbbell press", {"dumbbells", "bench"}), ("Incline push-up", set())],
+    "chest_mid": [("Dumbbell bench press", {"dumbbells", "bench"}), ("Machine chest press", {"machines"}),
+                  ("Dumbbell floor press", {"dumbbells"}), ("Push-up", set())],
+    "chest_lower": [("Cable crossover (high to low)", {"cable"}), ("Decline dumbbell press", {"dumbbells", "bench"})],
+    "chest_fly": [("Dumbbell fly", {"dumbbells", "bench"}), ("Cable fly", {"cable"})],
+    # triceps: long head (arm overhead), lateral head (pushdown), medial head (kickback / reverse grip)
+    "tri_long": [("Overhead dumbbell extension", {"dumbbells"}), ("Cable overhead triceps extension", {"cable"})],
+    "tri_lateral": [("Rope triceps pushdown (cable)", {"cable"}), ("Diamond push-up", set())],
+    "tri_medial": [("Dumbbell triceps kickback", {"dumbbells"}), ("Reverse-grip pushdown", {"cable"}), ("Bench dip", {"bench"})],
+    # back: lats (width), middle back (thickness), lats again one arm at a time, lower back
+    "lats": [("Lat pulldown", {"cable"}), ("Band lat pulldown", {"bands"}), ("Superman pull", set())],
+    "midback": [("Seated cable row", {"cable"}), ("Chest-supported row", {"dumbbells", "bench"}), ("Band row", {"bands"}),
+                ("Inverted row (table)", set())],
+    "lats_row": [("One-arm dumbbell row", {"dumbbells"}), ("Chest-supported row", {"dumbbells", "bench"})],
+    "lowerback": [("Back extension", {"machines"}), ("Superman", set())],
+    # biceps: long head (arm behind you), short head (concentration), brachialis / forearm (hammer)
+    "bi_long": [("Incline dumbbell curl", {"dumbbells", "bench"}), ("Dumbbell curl", {"dumbbells"}), ("Cable curl", {"cable"})],
+    "bi_short": [("Concentration curl", {"dumbbells"}), ("Cable curl", {"cable"})],
+    "brachialis": [("Hammer curl", {"dumbbells"}), ("Rope hammer curl (cable)", {"cable"})],
+    # shoulders: all-round press, front, side, rear, and the traps on top
+    "delt_press": [("Seated dumbbell shoulder press", {"dumbbells", "bench"}), ("Dumbbell shoulder press", {"dumbbells"})],
+    "delt_front": [("Dumbbell front raise", {"dumbbells"}), ("Cable front raise", {"cable"})],
+    "delt_side": [("Dumbbell lateral raise", {"dumbbells"}), ("Cable lateral raise", {"cable"})],
+    "delt_rear": [("Dumbbell rear-delt fly", {"dumbbells"}), ("Prone Y-T raise", set())],
+    "delt_rear2": [("Face pull (cable with rope)", {"cable"}), ("Band pull-apart", {"bands"})],
+    "traps": [("Dumbbell shrug", {"dumbbells"})],
+    # legs & glutes: squat, hip hinge, single leg, quads alone, hamstrings alone, glutes, calves
+    "legs_squat": [("Goblet squat", {"dumbbells"}), ("Bodyweight squat", set())],
+    "legs_hinge": [("Dumbbell Romanian deadlift", {"dumbbells"}), ("Single-leg hip hinge", set())],
+    "legs_single": [("Dumbbell split squat", {"dumbbells"}), ("Reverse lunge", set())],
+    "quads": [("Leg extension", {"cable"}), ("Leg extension", {"machines"}), ("Step-up", {"dumbbells", "bench"})],
+    "hamstrings": [("Leg curl", {"cable"}), ("Leg curl", {"machines"}), ("Single-leg RDL", {"dumbbells"})],
+    "glutes": [("Dumbbell hip thrust", {"dumbbells", "bench"}), ("Glute bridge", set())],
+    "calves": [("Dumbbell calf raise", {"dumbbells"}), ("Single-leg calf raise", set())],
+    # abs: upper, lower, sides (obliques), deep core
+    "abs_upper": [("Cable crunch", {"cable"}), ("Crunch", set())],
+    "abs_lower": [("Knee raise (tower)", {"pullup"}), ("Reverse crunch", set())],
+    "abs_side": [("Side plank", set()), ("Russian twist", set())],
+    "abs_deep": [("Plank", set()), ("Dead bug", set())],
+}
 BODY_PART_DAYS = {
-    "chest_tri": ("Chest & triceps", ["h_push", "f:chest", "f:chest", "triceps", "triceps", "oblique"]),
-    "back_bi": ("Back & biceps", ["v_pull", "h_pull", "f:back", "biceps", "biceps", "lower_abs"]),
-    "legs": ("Legs & glutes", ["squat", "hinge", "lunge", "f:legs", "f:glutes", "calf"]),
-    "shoulders_abs": ("Shoulders & abs", ["v_push", "f:shoulders", "f:shoulders", "f:shoulders", "oblique", "lower_abs"]),
-    "arms_abs": ("Arms & abs", ["biceps", "triceps", "biceps", "triceps", "oblique", "lower_abs"]),
-    "shoulders_arms": ("Shoulders & arms", ["v_push", "f:shoulders", "biceps", "triceps", "f:shoulders", "f:arms", "oblique"]),
-    "push": ("Chest, shoulders & triceps", ["h_push", "v_push", "f:chest", "f:shoulders", "triceps", "oblique"]),
-    "pull": ("Back & biceps", ["v_pull", "h_pull", "f:back", "biceps", "f:shoulders", "lower_abs"]),
+    "chest_tri": ("Chest & triceps", ["m:chest_upper", "m:chest_mid", "m:chest_lower", "m:chest_fly", "m:tri_long", "m:tri_lateral", "m:tri_medial"]),
+    "back_bi": ("Back & biceps", ["m:lats", "m:midback", "m:lats_row", "m:lowerback", "m:bi_long", "m:bi_short", "m:brachialis"]),
+    "legs": ("Legs & glutes", ["m:legs_squat", "m:legs_hinge", "m:legs_single", "m:quads", "m:hamstrings", "m:glutes", "m:calves"]),
+    "shoulders": ("Shoulders", ["m:delt_press", "m:delt_front", "m:delt_side", "m:delt_rear", "m:delt_rear2", "m:traps"]),
+    "arms": ("Arms", ["m:bi_long", "m:bi_short", "m:brachialis", "m:tri_long", "m:tri_lateral", "m:tri_medial"]),
+    "abs": ("Abs", ["m:abs_upper", "m:abs_lower", "m:abs_side", "m:abs_deep"]),
+    "push": ("Chest, shoulders & triceps", ["h_push", "v_push", "f:chest", "f:shoulders", "triceps"]),
+    "pull": ("Back & biceps", ["v_pull", "h_pull", "f:back", "biceps"]),
     "legs_abs": ("Legs & abs", ["squat", "hinge", "lunge", "calf", "oblique", "lower_abs"]),
 }
 BODY_PART_SPLITS = {
-    2: ["push", "legs_abs"], 3: ["push", "pull", "legs_abs"],
-    4: ["chest_tri", "back_bi", "legs", "shoulders_abs"],
-    5: ["chest_tri", "back_bi", "legs", "shoulders_abs", "arms_abs"],
-    6: ["chest_tri", "back_bi", "legs", "shoulders_abs", "arms_abs", "legs_abs"],
+    2: ["push", "legs_abs"], 3: ["chest_tri", "back_bi", "legs"],
+    4: ["chest_tri", "back_bi", "legs", "shoulders"],
+    5: ["chest_tri", "back_bi", "legs", "shoulders", "arms"],
+    6: ["chest_tri", "back_bi", "legs", "shoulders", "arms", "abs"],
 }
 NAMED_SPLITS = {
     "full_body": {2: ["full_a", "full_b"], 3: ["full_a", "full_b", "full_c"], 4: ["full_a", "full_b", "full_a", "full_c"],
@@ -317,6 +361,16 @@ INJURY_SWAP = {
 # The exact photo (and step-by-step instructions) for every exercise a generated plan can contain.
 # "~" = no photo of that exact exercise exists, so a photo of the closest movement is shown.
 PHOTO = {
+    # muscle-part slots
+    "Incline push-up": "Incline Push-Up", "Cable crossover (high to low)": "Cable Crossover",
+    "Decline dumbbell press": "Decline Dumbbell Bench Press", "Dumbbell fly": "Dumbbell Flyes", "Cable fly": "Flat Bench Cable Flyes",
+    "Cable overhead triceps extension": "Cable Rope Overhead Triceps Extension", "Dumbbell triceps kickback": "Tricep Dumbbell Kickback",
+    "Reverse-grip pushdown": "Reverse Grip Triceps Pushdown", "Superman": "Superman",
+    "Incline dumbbell curl": "Incline Dumbbell Curl", "Rope hammer curl (cable)": "Cable Hammer Curls - Rope Attachment",
+    "Dumbbell front raise": "Front Dumbbell Raise", "Cable front raise": "Front Cable Raise", "Cable lateral raise": "Cable Seated Lateral Raise",
+    "Band pull-apart": "Band Pull Apart", "Dumbbell rear-delt fly (seated, lean forward)": "Seated Bent-Over Rear Delt Raise", "Dumbbell shrug": "Dumbbell Shrug", "Leg extension": "Leg Extensions", "Leg curl": "Seated Leg Curl",
+    "Dumbbell calf raise": "Standing Dumbbell Calf Raise", "Crunch": "~Cable Crunch", "Knee raise (tower)": "Knee/Hip Raise On Parallel Bars",
+
     "Barbell back squat": "Barbell Squat", "Front squat": "Front Barbell Squat", "Leg press": "Leg Press",
     "Goblet squat": "Goblet Squat", "Dumbbell split squat": "Split Squat with Dumbbells",
     "Bodyweight squat": "Bodyweight Squat", "Bulgarian split squat": "~Split Squat with Dumbbells",
@@ -341,7 +395,7 @@ PHOTO = {
     "Hammer curl": "Hammer Curls", "Chin-up hold": "Chin-Up", "Concentration curl": "Concentration Curls", "Chest press (multi-gym, seated press arms)": "~Leverage Chest Press",
     "Cable pushdown": "Triceps Pushdown", "Skull crusher": "EZ-Bar Skullcrusher",
     "Overhead dumbbell extension": "Standing Dumbbell Triceps Extension", "Bench dip": "Bench Dips",
-    "Diamond push-up": "Close-Grip Push-Up off of a Dumbbell", "Rope triceps pushdown (cable)": "Triceps Pushdown - Rope Attachment",
+    "Diamond push-up": "~Close-Grip Push-Up off of a Dumbbell", "Rope triceps pushdown (cable)": "Triceps Pushdown - Rope Attachment",
     "Cable crunch": "Cable Crunch", "Hanging knee raise": "Hanging Leg Raise", "Dead bug": "Dead Bug", "Plank": "Plank",
     "Hollow hold": "~Flat Bench Lying Leg Raise", "Side plank": "Side Bridge", "Farmer's carry": "Farmer's Walk",
     "Suitcase carry": "~Farmer's Walk", "Bear crawl": "~Plank",
@@ -395,7 +449,12 @@ def _week_note(week: int, weeks: int, goal: str) -> str:
 def _pick(slot: str, have: set[str], experience: str, age: int, main: bool, used_day: set, usage: dict,
           injuries: list[str]) -> tuple[str, str] | None:
     """One exercise for a slot that isn't already in today's workout, rotating through the options over the week."""
-    if slot.startswith("f:"):
+    if slot.startswith("m:"):  # one part of one muscle (muscle-group split)
+        part = slot[2:]
+        pool, pattern = [n for n, needs in MUSCLE_SLOTS[part] if needs <= have][:1], part
+        if pool and pool[0] in used_day:  # e.g. "Chest-supported row" already used for the middle back
+            pool = [n for n, needs in MUSCLE_SLOTS[part] if needs <= have and n not in used_day][:1]
+    elif slot.startswith("f:"):
         area = slot[2:]
         pool, pattern = [n for n, needs in FOCUS_CATALOG.get(area, []) if needs <= have], "focus_" + area
     else:
@@ -413,8 +472,6 @@ def _styled_plan(goal, days_per_week, weeks, have, experience, include_cardio, f
     days_per_week = min(6, max(2, days_per_week))
     if style == "body_part":
         keys, templates = list(BODY_PART_SPLITS[days_per_week]), BODY_PART_DAYS
-        if {"arms", "shoulders"} & set(focus_areas) and "shoulders_abs" in keys and "arms_abs" not in keys:
-            keys[keys.index("shoulders_abs")] = "shoulders_arms"  # a whole day for shoulders and arms
     else:
         keys, templates = NAMED_SPLITS[style][days_per_week], DAY_TEMPLATES
     upper_days = {"chest_tri", "back_bi", "push", "pull", "shoulders_abs", "arms_abs", "shoulders_arms",
@@ -422,23 +479,28 @@ def _styled_plan(goal, days_per_week, weeks, have, experience, include_cardio, f
     priority = [a for a in ("arms", "shoulders") if a in focus_areas]
     scheme = GOAL_SCHEME.get(goal, GOAL_SCHEME["general"])
     set_adj = EXPERIENCE_SET_ADJUST.get(experience, 0) - (1 if age >= 60 else 0)
-    finisher = goal == "fat_loss" or "waist" in focus_areas or "cardio" in focus_areas
+    finisher = goal == "fat_loss" or "waist" in focus_areas or "cardio" in focus_areas or style == "body_part"
     n_abs = 2 if "waist" in focus_areas else 1
     prio = {"arms", "shoulders"} & set(focus_areas)
     fin_min = 0 if not finisher else 15 if prio and session_minutes <= 60 else 20
     max_ex = max(3, min(7, (session_minutes - fin_min - 5 - 3 * n_abs) // 7))
     usage: dict = {}
     training_days = []
-    for weekday, key in zip(SCHEDULE[days_per_week], keys):
+    for day_no, (weekday, key) in enumerate(zip(SCHEDULE[days_per_week], keys)):
         title, slots = templates[key]
         slots = list(slots)
-        # priority areas (arms / shoulders): one extra move on every upper-body day
-        if key in upper_days:
+        whole = style == "body_part" and any(x.startswith("m:") for x in slots)
+        if whole:
+            # muscle-group days: every part of each muscle stays; then 2 ab moves (rotating through upper,
+            # lower, side and deep abs over the week) and cardio last, in every session
+            if key != "abs":
+                slots += ["m:abs_upper", "m:abs_lower"] if day_no % 2 == 0 else ["m:abs_side", "m:abs_deep"]
+        elif key in upper_days:
             for a in priority:
                 if key != "shoulders_arms":
                     slots.insert(min(len(slots), 3), "f:" + a)
         # belly & love handles: every day finishes with an oblique and a lower-ab move
-        if "waist" in focus_areas:
+        if "waist" in focus_areas and not whole:  # muscle-group days already end with 2 ab moves
             for extra in ("oblique", "lower_abs"):
                 if extra not in slots:
                     slots.append(extra)
@@ -451,13 +513,14 @@ def _styled_plan(goal, days_per_week, weeks, have, experience, include_cardio, f
             used.add(name)
             is_main = i < 2 and slot in MAIN_PATTERNS
             sets, reps, rest = scheme["main" if is_main else "accessory"]
-            if pattern in ("core", "oblique", "lower_abs") or pattern.startswith("focus_waist"):
+            if pattern in ("core", "oblique", "lower_abs") or pattern.startswith(("focus_waist", "abs_")):
                 sets, reps, rest = 3, "12-15 each side" if any(w in name.lower() for w in ("chop", "pallof", "twist", "bicycle")) else "12-15", 45
             if any(w in name.lower() for w in ("plank", "hold", "carry", "crawl")):
                 reps = "30-45s"
             exercises.append({"exercise": name, "pattern": pattern, "sets": max(3, sets + set_adj), "reps": reps, "rest_s": rest})
         # fit the session: ab moves are quick (~4 min) and always stay; trim lifts, a repeated muscle first
         lifts = lambda: [j for j, e in enumerate(exercises) if e["pattern"] not in ("oblique", "lower_abs", "core")]
+        lifts = (lambda: []) if whole else lifts  # muscle-group days: never drop a muscle part
         while len(lifts()) > max_ex:
             js = [j for j in lifts() if j >= 2]
             if not js:
@@ -471,7 +534,7 @@ def _styled_plan(goal, days_per_week, weeks, have, experience, include_cardio, f
             extra = [j for j in js if exercises[j]["pattern"].startswith("focus_")]
             exercises.pop((dup or extra or js)[-1])
         if finisher:
-            exercises.append(dict(CARDIO_FINISHER, reps=f"{fin_min} minutes" if session_minutes > 45 else "15 minutes"))
+            exercises.append(dict(CARDIO_FINISHER, reps="15 minutes" if whole or session_minutes <= 45 else f"{fin_min} minutes"))
         training_days.append({"weekday": weekday, "type": "strength", "title": title, "minutes": session_minutes, "exercises": exercises})
     days = list(training_days)
     if include_cardio:
